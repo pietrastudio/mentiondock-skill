@@ -1,12 +1,12 @@
 ---
 name: mentiondock
-description: Find and research Instagram and TikTok creators with MentionDock. Use for creator discovery, account and post lookup, sign-in, credits and subscriptions, payment and query recovery, CLI updates, and product suggestions. The user's AI compares and recommends from the returned data.
+description: Find and research Instagram and TikTok creators with MentionDock. Monitor brand accounts, hashtags and ads, search saved content and comment sentiment, and analyze video openings on request. Also use for sign-in, credits and subscriptions, request and payment recovery, CLI updates, and product suggestions. The user's AI compares and recommends from the returned evidence.
 compatibility: Node.js 22.20+, installed mentiondock CLI, local CLI execution, network access to MentionDock, and a browser for Google sign-in or Stripe payment.
 ---
 
 # MentionDock
 
-Use the available `mentiondock <command>` CLI to retrieve creator data, then compare and recommend accounts around the user's goal. Commands work from any directory. The CLI manages the account connection and saved recovery records.
+Use the installed `mentiondock <command>` to retrieve creator data, manage account monitoring and search public content, then explain and recommend for the user's goal. Commands work from any directory. The CLI manages account connections and recovery records; the server runs collection, comment analysis and video analysis. Monitoring continues on its saved schedule after the local AI conversation closes.
 
 ## Connect an account
 
@@ -29,6 +29,52 @@ For `authorization_required` or `pending`, wait the returned `intervalSeconds`, 
 Connect the intended MentionDock account. An API key issued for an existing Google account shares that account's balance and records. An administrator-issued independent account uses its own key and balance; Google sign-in connects the account associated with that Google identity. The contact email serves as contact information, while account ownership determines credits and records.
 
 `login --api-key` or Google `login` switches this computer to the chosen account. Recovery uses the original account and its saved request IDs. `logout` ends this computer's connection, keeps recovery records, and leaves other devices and subscription renewals active.
+
+## Monitor brands and research saved content
+
+For ongoing brand monitoring, first read the account's settings with `mentiondock monitoring get` and current action prices with `mentiondock topup`. Each account has one Profile; its `targets` share a schedule, local time zone and enabled state.
+
+For new monitoring, establish how many times per day to collect and at what times. Interpret the user's times in their local time zone, and ask only for missing details. Use a time zone the user has already supplied or one provided by trusted conversation or client context. If it is unknown, ask which city they are currently in, then map it to an IANA time zone, such as `Asia/Shanghai` for Beijing time. If the context provides only a language, a monitored brand's region or the server's time, ask for the user's city. Keep existing schedules and time zones unless the user changes them.
+
+New monitoring requires explicit `schedulePatterns` and `timeZone`. For a user known to be in China who asks for collection at 08:15 and 20:45 daily, use `["15 8 * * *", "45 20 * * *"]` and `Asia/Shanghai`. Each array item is a cron rule. Keep different hour and minute pairs in separate rules to preserve the requested number of runs. Supply the complete rule list when changing the schedule. After saving, check the actual settings, `schedulerError` and `nextRunAt`, then describe the active schedule and next execution in the user's local time.
+
+Resolve the brand to a platform account, hashtag or advertiser identity. The user selects the brands to monitor. When a name is ambiguous and changes the monitoring target, ask the user to identify the account or advertiser. Describe ordinary brand mentions using their actual relationship evidence; commercial partnerships require supporting evidence.
+
+```sh
+mentiondock monitoring set --json '{"targets":[{"platform":"instagram","targetType":"hashtag","targetKey":"nike","limit":50},{"platform":"tiktok","targetType":"hashtag","targetKey":"nike","limit":50}],"schedulePatterns":["15 8 * * *","45 20 * * *"],"timeZone":"Asia/Shanghai","enabled":true}'
+```
+
+`monitoring set` replaces the complete `targets` array. Read the current settings before adding, removing, pausing or resuming targets, and retain those the user still wants monitored. To pause, submit the complete existing array with `enabled:false`; resume with `enabled:true`. Each target accepts `platform/targetType/targetKey/limit` and applicable `matchType/advertiserName/regions`. Accounts and hashtags support `instagram/tiktok`. For TikTok ads, use `targetType:"ads"`, preferably a brand name or keyword as `targetKey`, and `matchType:"keyword"`. Existing `advertiser_id` targets use their corresponding `advertiserName` for lookup. Treat official advertiser identity as unknown when the source omits it; a keyword match establishes relevance. Use supported country codes for ad regions, such as `["US"]` or `["GB"]`. For Meta ads, use `platform:"meta"` and `targetType:"ads"`; identify the advertiser by its Facebook Page ID with `matchType:"advertiser_id"`, or use its page name with `matchType:"advertiser_name"`. A name that resolves to several pages returns selection candidates and preserves the current settings. Ask the user to choose the intended page ID, then submit the full settings again.
+
+Set the per-run collection count for each target on each platform with `targets[].limit`: an integer from 1 to 1000, default 50. A request to monitor both platforms becomes separate Instagram and TikTok targets, each with its own count. Sources and ad regions within a platform target share that count. Omitting `limit` for an existing target keeps its current value; omitting it for a new target uses 50. Use the default directly unless the user specifies another count. Comment samples remain limited to 50 per post. Available credits may reduce the count accepted for this run; charges follow actual successful units.
+
+A request to enable ongoing monitoring authorizes using the account's existing credits for that configuration. Explain the shared schedule and charges, then apply the authorized settings. Collection runs on the saved account schedule, and new targets enter the next run. Continue from the previous collection start time, looking back at most 48 hours; with no previous time, look back 48 hours. Comments are processed automatically with the current collection. Check `schedulerError` and `nextRunAt` in the settings response; use run records for collection status and fees. If credits are insufficient, explain the actual returned state. Buying additional credits or a subscription follows the payment authorization rules below.
+
+```sh
+mentiondock monitoring runs --json '{"limit":20,"offset":0}'
+mentiondock contents search --json '{"platform":"instagram","targetKey":"nike","relationTypes":["EXPLICIT_MATCH"],"limit":20}'
+mentiondock contents get post <content-id>
+mentiondock request get <request-id>
+```
+
+Run lists and content searches return `items/total` and support pagination with `offset/limit`, where the page `limit` is 1–100. Content search defaults to `kind:"post"`; use `kind:"tiktok_ad"` or `"meta_ad"` for ads. Filters also include `platform/targetKey/runId/from/to`; use ISO dates. TikTok ads without a delivery date are filtered by their recorded observation time, while the returned delivery date remains empty. `runId` (mdmr-…) filters by the most recent run that collected the item. A later match moves the item to the later run; earlier run counts and charges are retained. For posts, `targetKey:"#nike"` selects the hashtag target and `targetKey:"@nike"` selects the account target; an unprefixed key searches both. For ads, use the saved target key and select the platform through `kind`; `platform` and `relationTypes` apply to posts. Supported `relationTypes` are `TARGET_CONTENT` (brand-authored or coauthored), `EXPLICIT_MATCH`, `RELATED_MATCH`, and `UNCLASSIFIED`. Explain mentions, hashtags and coauthor relationships from the returned `relationships` and evidence.
+
+These read commands are free and leave collection and analysis unchanged. Eligible comments are processed automatically, with at most 50 per post in the source's default order. Explain sentiment using the actual sample size, comment text and collection/analysis times. `comments.status` distinguishes available analysis, unprocessed comments and missing readable original-post identity. An ad's comment count provides a metric; sentiment requires actual comment text.
+
+Public collection uses public sources without individual OAuth authorization from each monitored brand. Describe discovery and history using the actual platform, target, time window and source coverage. TikTok ads use the existing source's available brand-related ads and videos, saved for later queries. That source supports 7/30/180-day windows. Treat missing delivery dates, official advertiser identities and original-post links as unknown. Explain empty results, source failures, ongoing collection and unsupported capabilities from their returned states.
+
+## Analyze the first five seconds of a video on request
+
+When the user asks to study a video's opening or what attracts attention, read any existing `hookAnalysis` from the content details first. For new analysis, use the saved content's `kind/id`:
+
+```sh
+mentiondock video hook --json '{"kind":"post","id":"<content-id>"}'
+mentiondock request get <request-id>
+```
+
+`kind` supports `post/tiktok_ad/meta_ad`; availability depends on the content's actual source and media state. The server analyzes seconds 0–5, or the actual length of a shorter video. The local AI can use the returned analysis directly. Submit new analysis only when the user asks; reading content leaves analysis unchanged. Applicable saved results are free, and new analysis uses the live catalog's `video_hook` price.
+
+The CLI saves a stable request ID and original content identity before submission. Keep the returned `id`. For `PENDING/RUNNING`, wait at least five seconds before each `request get` read, using the same request throughout polling. Once complete, use `result.analysis` for visual observations, subtitles, speech and attention hooks, and combine them with available comment evidence. Opening observations describe the video's first seconds; conclusions about why the whole video became popular require further evidence. If media expires or analysis fails, explain the actual status; saved content and historical results remain readable.
 
 ## Find and research creators
 
@@ -88,7 +134,9 @@ Once the user agrees to send feedback, compose a brief suggestion describing the
 
 ## Credits and plans
 
-`mentiondock balance` returns remaining, reserved, and available credits, with separate subscription and one-time balances. `topupRemainingCredits` and `topupReservedCredits` include both purchased credits and credits added by an administrator; both count toward total `availableCredits`. `topupBalances` lists each unexpired order's `orderId`, `remainingCredits`, `reservedCredits`, and `expiresAt`. Administrator-added credits expire six calendar months after they arrive. Queries use subscription credits first, then one-time credits in order of earliest expiry. If credits are insufficient, explain that the query has stopped. Run `mentiondock topup` to read the current products and usage `prices`. Use the `credits` in the `dataType=creator` entry as the cost per delivered creator profile, with the same rate across Instagram and TikTok. Each profile represents one social account; group accounts as one person only when the data proves that relationship. `amountBp` uses 10,000 Bp per US dollar.
+A newly created Google account receives 2,500 trial credits valid for six calendar months. Later sign-ins keep the existing balance and grant history.
+
+`mentiondock balance` returns remaining, reserved, and available credits, with separate subscription and one-time balances. `topupRemainingCredits` and `topupReservedCredits` include both purchased credits and credits added by an administrator; both count toward total `availableCredits`. `topupBalances` lists each unexpired order's `orderId`, `remainingCredits`, `reservedCredits`, and `expiresAt`. Administrator-added credits expire six calendar months after they arrive. Actions use subscription credits first, then one-time credits in order of earliest expiry. If credits are insufficient, explain the returned execution state. Run `mentiondock topup` to read current products and usage `prices`. All features share this integer-credit wallet; `dataType` identifies `creator`, `post_collect`, `ad_collect`, `comment_collect`, `comment_analyze` or `video_hook`. Use the returned `credits` as that action's current unit price. A creator search charges for delivered profiles, including stored profiles delivered by a new query, with the same rate across Instagram and TikTok. Each profile represents one social account; group accounts as one person only when the data proves that relationship. `amountBp` uses 10,000 Bp per US dollar.
 
 Choose the product type from `billingInterval`: `one_time` is a credit pack; `month` or `year` is an automatically renewing subscription. For subscriptions, `amountBp` is the amount charged each month or year and catalog `credits` is the fixed monthly allowance. Subscription months start from the subscription date, unused allowance expires each month, and annual payment still resets the allowance monthly. Use `subscriptionPeriodEnd` for the next allowance reset; `currentPeriodEnd` describes the subscription's paid billing period.
 
@@ -119,13 +167,13 @@ Confirm payment or cancellation from the returned subscription status. After an 
 
 When the user explicitly asks to stop renewal, read the current subscription and run `mentiondock cancel-subscription <id>`. Confirm `cancelAtPeriodEnd: true` and report `currentPeriodEnd`: access to the paid period continues, and renewal stops at its end. This command changes renewal at the paid period boundary; its scope is future renewal. Closing Checkout, logging out, or removing the Skill leaves automatic renewal unchanged.
 
-Each data query reserves credits for its result limit. The backend settles the charge before returning creator data, charging only for creators actually delivered and releasing unused reserved credits. Recent stored posts are included in the creator price.
+Creator queries reserve credits for their result limit. The backend settles the charge before returning creator data, charging only for creators actually delivered and releasing unused reserved credits. Recent stored posts are included in the creator price. Monitoring runs charge successful work against available credits. Their usage lines show the unit prices and completed quantities. New hook analyses reserve their budget and settle on success. Saved content, applicable saved analyses and existing request reads are free. For a monitoring run, read its status and usage lines. A PARTIAL run retains completed work and its actual charges.
 
 ## Recover requests and results
 
-The CLI saves each request ID and its original conditions for the connected account. `mentiondock requests` lists those local records; use `mentiondock result <id>` to check current server state.
+The CLI saves IDs, original criteria, account identity and service address for locally submitted creator and hook requests. `mentiondock requests` lists local records for the current account and service. Use `mentiondock request get <id>` to read any original request ID, including requests created by other clients. Monitoring runs can also be found with `monitoring runs`. `result <id>` continues to support locally saved requests; creator results accept `--include-posts`.
 
-If a submission response is lost, find its saved ID with `mentiondock requests` and run `mentiondock resume <id>`. This resubmits that original ID and conditions once and returns the receipt. Repeating the same query conditions also reuses a single matching unfinished record; when several records match, choose the intended ID and use `resume`. Use `result` to read the status or data. Reconnect to the original MentionDock account to continue its saved requests.
+If a submission response is lost, find the original ID with `requests` and run `mentiondock resume <id>`. It resubmits the original creator criteria or hook content identity with the same ID. Use `request get` for status reads. Repeating a creator query with the same criteria, or a hook request for the same content, reuses a single matching unfinished local record; when several exist, choose the original ID to resume. Recovery records belong to the original account and service, so reconnect that account first. The server manages monitoring runs; local `resume` handles locally saved creator and hook submissions.
 
 A completed ID retains its original account set and fee. Profiles and optional posts reflect current stored data. A new query after a terminal result creates a new request and charges for its delivered accounts. `FAILED` ends that request and returns a safe English business reason; a fresh attempt uses a new query.
 

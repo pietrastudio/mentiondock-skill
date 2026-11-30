@@ -1,6 +1,6 @@
 {
   "name": "mentiondock",
-  "description": "MentionDock's publisher-maintained marketplace for creator data Skills.",
+  "description": "MentionDock's publisher-maintained marketplace for creator research and social monitoring.",
   "owner": {
     "name": "MentionDock"
   },
@@ -8,7 +8,7 @@
     {
       "name": "mentiondock",
       "source": "./",
-      "description": "Instagram and TikTok creator data for your AI, using the separately installed MentionDock CLI."
+      "description": "Creator research, brand monitoring, saved posts and ads through the separately installed MentionDock CLI."
     }
   ]
 }
