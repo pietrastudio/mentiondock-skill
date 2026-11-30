@@ -1,6 +1,6 @@
 # Security and permissions
 
-This document describes the MentionDock Skill and the matching `mentiondock@0.1.9` CLI. The dated checks below retain their original version scope. This is a permission and behavior disclosure, not a security certification.
+This document describes the MentionDock Skill and the matching `mentiondock@0.1.10` CLI. The dated checks below retain their original version scope. This is a permission and behavior disclosure, not a security certification.
 
 ## Repository and execution boundary
 
@@ -8,11 +8,11 @@ This repository contains readable Skill instructions and integration metadata. I
 
 The Skill tells an agent how to use the separately installed MentionDock CLI. That CLI runs with the local permissions you grant your agent and terminal. The Skill is not a sandbox, and an agent's confirmation behavior also depends on the agent and its settings.
 
-The [CLI package](https://www.npmjs.com/package/mentiondock/v/0.1.9?activeTab=code) contains JavaScript source that can be inspected before installation.
+The [CLI package](https://www.npmjs.com/package/mentiondock/v/0.1.10?activeTab=code) contains JavaScript source that can be inspected before installation.
 
 ## Installation and updates
 
-The recommended installation command in this repository uses `npm i -g mentiondock@0.1.9 --ignore-scripts`. It installs the CLI in npm's global directory and skips package lifecycle scripts. Your selected agent or Skill installer then manages the Skill files.
+The recommended installation command in this repository uses `npm i -g mentiondock@0.1.10 --ignore-scripts`. It installs the CLI in npm's global directory and skips package lifecycle scripts. Your selected agent or Skill installer then manages the Skill files.
 
 When installed globally **without** `--ignore-scripts`, the CLI's `postinstall` installs default user-level Codex and Claude Code Skills, or refreshes previously registered Skill locations. The interactive `npx mentiondock@latest` setup instead displays the installation plan for confirmation.
 
@@ -28,7 +28,7 @@ The CLI stores its own state under `~/.mentiondock`:
 | --- | --- |
 | `credentials.json` | MentionDock access/refresh tokens for Google sign-in, or an API key, plus account identity, service address, and applicable expiry |
 | `login.json` | Pending Google sign-in and a private PKCE verifier |
-| `requests/` | Query criteria and request IDs for recovery |
+| `requests/` | Creator criteria, requested video identities, and stable request IDs for recovery |
 | `purchases/` and `subscriptions/` | Purchase and subscription recovery records |
 | `installations.json` and `update-check.json` | CLI-managed Skill locations and version-check cache |
 
@@ -44,12 +44,12 @@ During creator research, the agent saves complete query responses in task-local 
 
 | Destination | Purpose |
 | --- | --- |
-| `https://exapi.pietrastudio.com` | MentionDock's default API: authentication, creator queries, account, credits, and billing |
+| `https://exapi.pietrastudio.com` | MentionDock's default API: authentication, creator queries, monitoring settings, saved posts and ads, requested video analysis, account, credits, and billing |
 | Your configured npm registry, normally `https://registry.npmjs.org` | Package installation and version checks |
 | Google sign-in in your browser | Authorizing your MentionDock account |
 | `https://checkout.stripe.com/c/pay/…` in your browser | Confirming a credit-pack purchase or subscription |
 
-Creator queries send their criteria; authenticated requests send the MentionDock access token or API key to the selected service. The CLI does not scan or upload arbitrary project files. Data returned by MentionDock becomes visible to the agent you chose and is governed by that agent's data handling.
+Monitoring settings send the complete target list, per-target counts, cron rules, IANA time zone, and enabled state. Saved-content requests send the selected filters or content identity; requested video analysis sends its saved content kind and ID. Creator queries send their criteria; authenticated requests send the MentionDock access token or API key to the selected service. The CLI does not scan or upload arbitrary project files. Data returned by MentionDock becomes visible to the agent you chose and is governed by that agent's data handling.
 
 An explicit `--service` option or `MENTIONDOCK_URL` environment variable can select another service. The CLI requires an HTTPS origin, allowing HTTP only for local development. Saved credentials and recovery records are bound to their account and service. Authenticated API requests reject redirects.
 
@@ -61,7 +61,7 @@ Google sign-in uses PKCE: the CLI stores a private verifier locally and exchange
 
 API-key login accepts `mentiondock login --api-key "<key>"` for non-interactive use, or a hidden prompt when the key is omitted. Both verify the account before replacing saved credentials and return safe account information. Command arguments can appear in shell history, process listings, or agent execution logs; the hidden prompt keeps manually entered keys out of command arguments.
 
-Purchases open a validated Stripe checkout URL. Payment details are entered on Stripe's page; the CLI does not collect card numbers. The Skill asks for authorization matching the purchase type, including the recurring amount and renewal terms for subscriptions. Data queries consume existing credits.
+Purchases open a validated Stripe checkout URL. Payment details are entered on Stripe's page; the CLI does not collect card numbers. The Skill asks for authorization matching the purchase type, including the recurring amount and renewal terms for subscriptions. Creator queries, scheduled collection and new requested video analysis use existing credits. Reading monitoring settings, run records, saved content and applicable saved analyses is free. Enabled monitoring continues on the server according to the saved schedule after the agent conversation closes or the local CLI/Skill is removed; pause the account monitoring configuration to stop future scheduled runs.
 
 Browser launching uses fixed operating-system programs with separate arguments. Remote response text is not interpolated into a shell command.
 

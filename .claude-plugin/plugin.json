@@ -1,7 +1,7 @@
 {
   "name": "mentiondock",
-  "version": "0.1.9",
-  "description": "Find and analyze Instagram and TikTok creator data with the MentionDock CLI.",
+  "version": "0.1.10",
+  "description": "Research Instagram and TikTok creators, monitor brand posts and ads, and read saved content with MentionDock.",
   "author": {
     "name": "MentionDock"
   },
