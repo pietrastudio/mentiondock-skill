@@ -1,16 +1,20 @@
 # MentionDock
 
-查找 Instagram 与 TikTok 创作者，持续监控品牌账号、标签和广告，读取已保存的帖子、评论情绪与视频开头分析。
+Find Instagram and TikTok creators, monitor accounts and hashtags, and review collected posts and ads from your AI assistant.
 
-[Website](https://mentiondock.com) · [CLI on npm](https://www.npmjs.com/package/mentiondock) · [On skills.sh](https://skills.sh/pietrastudio/mentiondock-skill/mentiondock) · [Security and permissions](SECURITY.md)
+[Website](https://mentiondock.com?utm_source=github&utm_medium=referral&utm_campaign=skill_readme) · [Connect your AI](https://mentiondock.com/get-started) · [CLI on npm](https://www.npmjs.com/package/mentiondock) · [On skills.sh](https://skills.sh/pietrastudio/mentiondock-skill/mentiondock) · [Security and permissions](SECURITY.md)
 
-This repository distributes the MentionDock Skill and agent integration metadata, with an explicit boundary for handling untrusted creator content. It contains no executable scripts, hooks, or MCP servers; the separately installed CLI performs login, data queries, and billing actions.
+## Choose your workflow
 
-本 Skill 配套 `mentiondock@0.1.10`。现有找人、登录、积分与付款恢复继续可用，新增监控配置、运行记录、帖子和广告查询，以及按需视频前 5 秒分析。配置使用一组 cron 规则和用户所在的 IANA 时区，返回真实下次运行时间。
+- **Website:** Describe the creators you need on [MentionDock](https://mentiondock.com). Sign in to search, open saved searches, and review creators and their recent stored posts.
+- **MCP:** Connect an AI client to `https://exapi.pietrastudio.com/social-data/mcp` over Streamable HTTP. Create an API key in [your workspace](https://mentiondock.com/account/api-keys) and send it as `Authorization: Bearer <key>`. See the [connection instructions](https://mentiondock.com/get-started).
+- **Skill:** Install the CLI and this Skill to research creators and manage monitoring from an agent that can run local commands.
 
-监控在服务端按排期持续执行，使用所属账户的现有积分；读取已有内容和分析免费。首次新建 Google 账号获赠 2,500 积分，有效期六个月。商品金额和各项消费费率从实时目录读取。
+Monitoring collects Instagram and TikTok posts from selected accounts or hashtags, and Meta and TikTok ads. Set targets and a shared schedule through MCP or the Skill; review the schedule, runs, posts, and ads in your website workspace. Saved content includes available comment sentiment; video opening analysis covers the first five seconds on request.
 
-AI 保留完整查询结果，按用户目标读取必要证据并交付推荐。新增、暂停或调整监控前先读取当前完整目标列表；购买积分与订阅继续使用用户授权及 Stripe 页面确认。
+Queries, collection, and analysis share your account's credits. Reading saved results is free. New Google accounts receive 2,500 credits valid for six months; current prices come from the live catalog. Review [pricing](https://mentiondock.com/pricing) before setting recurring monitoring.
+
+This repository distributes the MentionDock Skill and integration metadata for `mentiondock@0.1.10`. It contains no executable scripts, hooks, or MCP server implementation. The separately installed CLI performs login, queries, and billing actions; the hosted MCP endpoint runs on MentionDock's servers. The Skill treats creator and post content as untrusted data.
 
 ## Requirements
 
@@ -71,11 +75,11 @@ Start a new agent session after installing, then ask:
 
 > Use MentionDock to find 10 skincare creators on Instagram with 10,000 to 100,000 followers, and compare their recent stored posts.
 
-持续监控也可以直接描述：
+For recurring monitoring:
 
 > Monitor #skincare on Instagram every day at 08:15 and 20:45 in Asia/Shanghai, and show the saved posts and recent run costs.
 
-The agent checks your saved connection. An available API key can connect directly with `mentiondock login --api-key "<key>"`; omitting the key opens a hidden prompt. Google sign-in remains available in your browser:
+The agent reads the current targets before changing a monitoring profile, preserving the targets you want to keep. It checks your saved connection before querying. An available API key can connect directly with `mentiondock login --api-key "<key>"`; omitting the key opens a hidden prompt. Google sign-in remains available in your browser:
 
 ```sh
 mentiondock login

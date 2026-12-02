@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pietrastudio/mentiondock",
+  "title": "MentionDock",
+  "description": "Find Instagram and TikTok creators; monitor posts and ads; read sentiment and video-hook analyses.",
+  "repository": {
+    "url": "https://github.com/pietrastudio/mentiondock-skill",
+    "source": "github"
+  },
+  "websiteUrl": "https://mentiondock.com/get-started",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://exapi.pietrastudio.com/social-data/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <MentionDock API key>. Create a key at https://mentiondock.com/account/api-keys.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
