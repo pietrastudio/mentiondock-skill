@@ -75,6 +75,8 @@ Start a new agent session after installing, then ask:
 
 > Use MentionDock to find 10 skincare creators on Instagram with 10,000 to 100,000 followers, and compare their recent stored posts.
 
+Prefer to start in your browser? [Find Instagram micro-influencers for a skincare launch](https://mentiondock.com/guides/find-instagram-micro-influencers?utm_source=github&utm_medium=referral&utm_campaign=instagram_micro_guide&utm_content=skill_example). The guide starts with five candidates and shows how to check their posts for product fit.
+
 For recurring monitoring:
 
 > Monitor #skincare on Instagram every day at 08:15 and 20:45 in Asia/Shanghai, and show the saved posts and recent run costs.
