@@ -14,7 +14,7 @@ Monitoring collects Instagram and TikTok posts from selected accounts or hashtag
 
 Queries, collection, and analysis share your account's credits. Reading saved results is free. New Google accounts receive 2,500 credits valid for six months; current prices come from the live catalog. Review [pricing](https://mentiondock.com/pricing) before setting recurring monitoring.
 
-This repository distributes the MentionDock Skill and integration metadata for `mentiondock@0.1.10`. It contains no executable scripts, hooks, or MCP server implementation. The separately installed CLI performs login, queries, and billing actions; the hosted MCP endpoint runs on MentionDock's servers. The Skill treats creator and post content as untrusted data.
+This repository distributes the MentionDock Skill and integration metadata for `mentiondock@0.1.11`. It contains no executable scripts, hooks, or MCP server implementation. The separately installed CLI performs login, queries, and billing actions; the hosted MCP endpoint runs on MentionDock's servers. The Skill treats creator and post content as untrusted data.
 
 ## Requirements
 
@@ -28,11 +28,11 @@ This repository distributes the MentionDock Skill and integration metadata for `
 Install the matching CLI once, before adding the Skill:
 
 ```sh
-npm i -g mentiondock@0.1.10 --ignore-scripts
+npm i -g mentiondock@0.1.11 --ignore-scripts
 mentiondock --version
 ```
 
-The version command should print `0.1.10`. Ensure npm's global command directory is on your `PATH`.
+The version command should print `0.1.11`. Ensure npm's global command directory is on your `PATH`.
 
 `--ignore-scripts` skips the CLI package's automatic Skill installation. Choose one of the following installation methods to let your agent manage its own copy of the Skill.
 
@@ -94,7 +94,7 @@ Data queries use existing credits. Credit purchases and subscriptions require yo
 ## What you can inspect
 
 - [The Skill](skills/mentiondock/SKILL.md): the complete instructions your agent receives.
-- [The published CLI source](https://www.npmjs.com/package/mentiondock/v/0.1.10?activeTab=code): the code that runs locally.
+- [The published CLI source](https://www.npmjs.com/package/mentiondock/v/0.1.11?activeTab=code): the code that runs locally.
 - [Security and permissions](SECURITY.md): local files, network destinations, login, payment, and the scope of available checks.
 
 All integrations load the same Skill. A supported installation format, a directory listing, and a security assessment are different things; this repository makes no claim of platform security certification.
