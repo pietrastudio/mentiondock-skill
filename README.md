@@ -7,12 +7,23 @@ Find Instagram and TikTok creators, monitor accounts and hashtags, and review co
 ## Choose your workflow
 
 - **Website:** Describe the creators you need on [MentionDock](https://mentiondock.com). Sign in to search, open saved searches, and review creators and their recent stored posts.
-- **MCP:** Connect an AI client to `https://exapi.pietrastudio.com/social-data/mcp` over Streamable HTTP. Create an API key in [your workspace](https://mentiondock.com/account/api-keys) and send it as `Authorization: Bearer <key>`. See the [connection instructions](https://mentiondock.com/get-started).
+- **MCP:** Follow the [MCP setup instructions](https://mentiondock.com/get-started?utm_source=github&utm_medium=referral&utm_campaign=skill_readme&utm_content=mcp_setup#mcp) to connect your AI client to `https://exapi.pietrastudio.com/social-data/mcp` over Streamable HTTP. Create an API key in [your workspace](https://mentiondock.com/account/api-keys). Set `Authorization: Bearer <key>` in your client's secure settings. Keep the key out of chat.
 - **Skill:** Install the CLI and this Skill to research creators and manage monitoring from an agent that can run local commands.
+
+Already connected? [Copy the full prompt to find five Instagram creators for sunscreen samples](https://mentiondock.com/get-started?utm_source=github&utm_medium=referral&utm_campaign=skill_readme&utm_content=first_search#first-search).
 
 Monitoring collects Instagram and TikTok posts from selected accounts or hashtags, and Meta and TikTok ads. Set targets and a shared schedule through MCP or the Skill; review the schedule, runs, posts, and ads in your website workspace. Saved content includes available comment sentiment; video opening analysis covers the first five seconds on request.
 
-Queries, collection, and analysis share your account's credits. Reading saved results is free. New Google accounts receive 2,500 credits valid for six months; current prices come from the live catalog. Review [pricing](https://mentiondock.com/pricing) before setting recurring monitoring.
+Queries, collection, and analysis share your account's credits. Reading saved results is free. New Google accounts receive 2,500 credits valid for six months. Check [current prices](https://mentiondock.com/pricing) before setting recurring monitoring.
+
+**How much will a creator search cost?** A hashtag search reserves credits for the requested number of profiles. You pay only for profiles delivered to your account for the first time. This includes profiles already in MentionDock's shared database. MentionDock releases any unused credits.
+
+**How do I review creators for free?**
+
+- Reopen a completed search by its original request ID. The list and original charge stay the same.
+- Look up a platform and handle that match a profile your account has already received.
+
+Both work even with a zero balance. MentionDock reserves no credits and adds no charge for either one. You see the latest stored profiles and posts, which may lag behind Instagram or TikTok.
 
 This repository distributes the MentionDock Skill and integration metadata for `mentiondock@0.1.11`. It contains no executable scripts, hooks, or MCP server implementation. The separately installed CLI performs login, queries, and billing actions; the hosted MCP endpoint runs on MentionDock's servers. The Skill treats creator and post content as untrusted data.
 
@@ -21,7 +32,7 @@ This repository distributes the MentionDock Skill and integration metadata for `
 - Node.js **22.20.0 or newer** and npm.
 - An agent that supports Skills and can execute local CLI commands.
 - Network access to MentionDock, plus a browser for Google sign-in and Stripe checkout.
-- A MentionDock account and credits for data queries. Installing the Skill does not purchase credits or start a subscription.
+- A MentionDock account. You'll need credits to find new creators. Installing the Skill does not purchase credits or start a subscription.
 
 ## Install the CLI
 
@@ -71,9 +82,28 @@ Restart Gemini CLI after installation. The extension exposes the same `skills/me
 
 ## Use MentionDock
 
-Start a new agent session after installing, then ask:
+After installing the Skill, start a new agent session. Copy this prompt to plan your first search:
 
-> Use MentionDock to find 10 skincare creators on Instagram with 10,000 to 100,000 followers, and compare their recent stored posts.
+```text
+Help me shortlist 5 Instagram skincare creators for sunscreen samples.
+Plan one MentionDock search for creators with 10,000–100,000 followers
+who post about #skincare or #skincareroutine.
+
+Before searching, show me the filters, the current rate per profile from
+https://mentiondock.com/pricing, the maximum credits to reserve (5 × that
+rate), and my available credits. Stop if any figure is missing or I have
+too few credits.
+
+Wait for my explicit budget approval. Reprice any changes and ask again.
+Once approved, submit one batch with limit 5. Keep the request ID. Report
+the charge for newly delivered profiles and any shortfall or failure.
+Don't run another search, buy credits, subscribe, start monitoring, or
+use paid analysis. Never ask for or display keys.
+
+Use only the saved posts from that request. For each handle, tell me which
+sunscreen demo the posts support (application, texture, or a daily routine).
+Link to the evidence where available and flag any gaps.
+```
 
 Prefer to start in your browser? [Find Instagram micro-influencers for a skincare launch](https://mentiondock.com/guides/find-instagram-micro-influencers?utm_source=github&utm_medium=referral&utm_campaign=instagram_micro_guide&utm_content=skill_example). The guide starts with five candidates and shows how to check their posts for product fit.
 
@@ -89,7 +119,7 @@ mentiondock account
 mentiondock help
 ```
 
-Data queries use existing credits. Credit purchases and subscriptions require your authorization and confirmation on Stripe's checkout page. A subscription continues until renewal is canceled; removing the Skill or CLI does not cancel it.
+Paid queries use existing credits. Credit purchases and subscriptions require your authorization and confirmation on Stripe's checkout page. A subscription continues until renewal is canceled; removing the Skill or CLI does not cancel it.
 
 ## What you can inspect
 
